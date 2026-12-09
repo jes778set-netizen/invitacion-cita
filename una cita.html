@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>una cita.</title>
+<meta name="claude:search" content="Invitación romántica interactiva en español. Empieza con una animación 3D de un ramo de tulipanes rojos que florecen y luego una encuesta de cuatro pasos: pregunta, día en calendario, plan y ticket final. Estilo kawaii con una gatita; el botón No huye del cursor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4efe4;--card:#fffaf0;--ink:#2a1a22;--mut:#7a6a70;--red:#b3123f;--line:#2a1a22}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1418;--card:#2a1d23;--ink:#f6ece6;--mut:#b9a5ab;--red:#e0295c;--line:#f6ece6}}
+:root[data-theme="dark"]{--bg:#1d1418;--card:#2a1d23;--ink:#f6ece6;--mut:#b9a5ab;--red:#e0295c;--line:#f6ece6}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+#intro{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 40%,#4a1226 0%,#1a0810 70%);transition:opacity 1.2s;color:#fff}
+#intro canvas{display:block;width:100%;height:100%;pointer-events:none}
+#go,#skip{z-index:30;touch-action:manipulation}
+#intro.out{opacity:0;pointer-events:none}
+#title{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 7%);text-align:center;opacity:0;transition:opacity 2s;pointer-events:none}
+#title h1{margin:0;font-size:clamp(34px,8vw,64px);font-style:italic;font-weight:400;letter-spacing:.02em;text-shadow:0 2px 20px #0008}
+#title p{margin:.4em 0 0;color:#f3c9d3;font-size:clamp(14px,3.5vw,18px)}
+#go{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity 1.5s;padding:14px 30px;font:700 17px Georgia,serif;color:#fff;background:#b3123f;border:2px solid #fff;border-radius:12px;cursor:pointer;box-shadow:0 4px 0 #fff4}
+#go.on{opacity:1;pointer-events:auto}
+#skip{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);background:none;border:0;color:#f3c9d3;font:14px Georgia,serif;cursor:pointer;opacity:.8}
+#app{max-width:440px;margin:0 auto;min-height:100vh;padding:14px 18px 24px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.logo{font-size:22px}.logo b{color:var(--red)}
+.tag{font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;border:1.5px solid var(--line);padding:6px 8px;border-radius:5px}
+.stage{text-align:center;margin-top:10px;position:relative}
+.cat{width:min(58vw,220px);display:block;margin:0 auto}
+.bubble{display:inline-block;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 16px;font-style:italic;font-size:14px;margin-bottom:6px;box-shadow:2px 3px 0 var(--line)}
+.step{font:700 11px system-ui,sans-serif;letter-spacing:.1em;color:var(--mut);margin-top:16px}.step b{color:var(--red)}
+h2{font-size:clamp(28px,8vw,36px);margin:.15em 0;line-height:1.1}
+h2 em{color:var(--red)}
+.sub{color:var(--mut);margin:.2em 0 14px;font-size:15px}
+.row{display:flex;gap:12px;justify-content:center;position:relative;min-height:56px}
+.btn{font:700 17px Georgia,serif;border:2px solid var(--line);border-radius:10px;padding:15px 20px;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .15s}
+.btn:active{transform:translateY(2px)}
+.yes{background:var(--red);color:#fff;flex:1}
+.no{background:var(--card);color:var(--ink);position:relative;transition:transform .25s ease}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.hint{font:12px system-ui,sans-serif;color:var(--mut);margin-top:12px;min-height:16px}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:10px;font:700 11px system-ui,sans-serif;color:var(--mut)}
+.dots span{display:inline-flex;gap:5px;align-items:center}
+.dots i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:10px}
+.dots .on i{background:var(--red);color:#fff;border-color:var(--red)}.dots .done i{background:#8fd3b0;color:#123}
+.cal{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;box-shadow:3px 4px 0 var(--line);text-align:center}
+.cal .top{display:flex;justify-content:space-between;align-items:center;font:700 14px system-ui,sans-serif;margin-bottom:8px}
+.cal .top button{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--line);background:#f6d7de;cursor:pointer;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font:13px system-ui,sans-serif}
+.grid .h{color:var(--mut);font-size:11px;padding:4px 0}
+.grid button{aspect-ratio:1;border:0;background:none;border-radius:8px;color:var(--ink);font:inherit;cursor:pointer}
+.grid button:hover:not([disabled]){background:#f6d7de66}
+.grid button[disabled]{color:var(--mut);opacity:.4;cursor:default}
+.grid .sel{background:var(--red)!important;color:#fff;font-weight:700}
+.link{background:none;border:0;color:var(--red);font:12px system-ui,sans-serif;text-decoration:underline;cursor:pointer;margin-top:8px}
+.back{background:none;border:0;color:var(--mut);font:13px system-ui,sans-serif;cursor:pointer;margin-top:12px}
+.plans{display:grid;gap:9px;text-align:left}
+.plan{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;cursor:pointer;color:#2a1a22;font:inherit;box-shadow:0 2px 0 var(--line)}
+.plan .ic{font-size:20px}.plan b{display:block;font:700 13px system-ui,sans-serif;letter-spacing:.06em}.plan small{font:12px system-ui,sans-serif;opacity:.75}
+.plan.sel{outline:3px solid var(--red);outline-offset:1px}
+.ticket{background:#f7c948;color:#2a1a22;border:2px solid #2a1a22;border-radius:14px;padding:16px;text-align:left;margin:12px 0;box-shadow:3px 4px 0 #2a1a22;position:relative}
+.ticket .t{display:flex;justify-content:space-between;font:700 11px system-ui,sans-serif;letter-spacing:.1em;border-bottom:2px dashed #2a1a22;padding-bottom:8px;margin-bottom:10px}
+.ticket small{font:700 10px system-ui,sans-serif;letter-spacing:.1em}.ticket div.v{font:700 17px Georgia,serif;margin-bottom:8px}
+.pill{display:inline-block;background:#8fd3b0;color:#123;border:2px solid #123;border-radius:6px;font:700 11px system-ui,sans-serif;padding:3px 8px;letter-spacing:.06em}
+.fade{animation:f .45s ease both}@keyframes f{from{opacity:0;transform:translateY(10px)}}
+</style>
+</head>
+<body>
+<div id="intro">
+  <canvas id="c" aria-label="Animación 3D de tulipanes rojos floreciendo"></canvas>
+  <div id="title"><h1>Para ti…</h1><p>Algo bonito está floreciendo</p></div>
+  <button id="skip" type="button" onclick="window.__finish&&window.__finish()">Saltar</button>
+  <button id="go" type="button" onclick="window.__finish&&window.__finish()">Continuar ♥</button>
+</div>
+<main id="app" aria-live="polite"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ INTRO 3D ============ */
+(function(){
+  const intro=document.getElementById('intro'),cv=document.getElementById('c');
+  if(!window.THREE){intro.remove();return;}
+  let renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){intro.remove();return;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xffd6dc,0x2a0a14,.9));
+  const key=new THREE.DirectionalLight(0xfff0e0,2.2);key.position.set(4,7,5);scene.add(key);
+  const rim=new THREE.DirectionalLight(0xff5577,1.6);rim.position.set(-5,3,-4);scene.add(rim);
+  const warm=new THREE.PointLight(0xff8a70,1.2,14);warm.position.set(0,2.5,2.5);scene.add(warm);
+
+  const lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+  const C0=[.30,0,.03],C1=[.75,.02,.06],C2=[.98,.1,.1];
+  function petalGeo(L,Wd,seed){
+    const nu=26,nv=12,pos=[],col=[],idx=[];
+    for(let i=0;i<=nu;i++){
+      const u=i/nu,w=Wd*Math.pow(Math.sin(Math.PI*Math.pow(u,.7)),.65)+.002;
+      const r=.1+.4*Math.sin(u*Math.PI*.8)+(u>.9?(u-.9)*.9:0);
+      for(let j=0;j<=nv;j++){
+        const v=j/nv*2-1;
+        const x=v*w, y=L*u-Math.abs(v)*w*.12*u;
+        const z=r-v*v*.2*w*1.6+Math.sin(u*16+seed)*.012*Math.pow(Math.abs(v),3)*u;
+        pos.push(x,y,z);
+        const t=u<.5?u*2:(u-.5)*2,a=u<.5?C0:C1,b=u<.5?C1:C2;
+        const vein=1-.14*Math.exp(-v*v*40)+.05*Math.sin(v*28+seed);
+        const edge=1+.12*Math.pow(Math.abs(v),3);
+        col.push(lerp(a[0],b[0],t)*vein*edge,lerp(a[1],b[1],t)*vein*edge,lerp(a[2],b[2],t)*vein*edge);
+      }
+    }
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;idx.push(a,b,a+1,b,b+1,a+1);}
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    g.setIndex(idx);g.computeVertexNormals();return g;
+  }
+  const petalMat=new THREE.MeshPhysicalMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.42,clearcoat:.35,clearcoatRoughness:.4,sheen:1,sheenColor:new THREE.Color(0xff7a8a),sheenRoughness:.5});
+  const stemMat=new THREE.MeshStandardMaterial({color:0x4f8a3a,roughness:.6});
+  const leafMat=new THREE.MeshStandardMaterial({color:0x5a9a45,roughness:.55,side:THREE.DoubleSide});
+  function leafGeo(L,Wd){
+    const nu=20,nv=4,pos=[],idx=[];
+    for(let i=0;i<=nu;i++){const u=i/nu,w=Wd*Math.sin(Math.PI*Math.pow(u,.55))*(1-.3*u);
+      for(let j=0;j<=nv;j++){const v=j/nv*2-1;
+        pos.push(.9*u*u*L*.45,L*u-.5*u*u*L*.45+Math.abs(v)*w*.25,v*w);}}
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;idx.push(a,b,a+1,b,b+1,a+1);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
+  }
+  const bloomPetals=[];
+  function tulip(bx,tx,tz,h,delay,leafScale){
+    const grp=new THREE.Group();
+    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(bx,0,0),new THREE.Vector3(lerp(bx,tx,.3)+.1,h*.4,tz*.3),new THREE.Vector3(lerp(bx,tx,.75),h*.78,tz*.8),new THREE.Vector3(tx,h,tz)]);
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,.035,8),stemMat));
+    for(let k=0;k<2;k++){const lf=new THREE.Mesh(leafGeo(2.3*leafScale,.2),leafMat);
+      lf.position.set(bx,.02,0);lf.rotation.y=k*Math.PI+(bx>0?.6:-.6)+(k?.3:0);grp.add(lf);}
+    const f=new THREE.Group();f.position.copy(curve.getPoint(1));
+    f.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),curve.getTangent(1));
+    const pivots=[];
+    for(let k=0;k<6;k++){
+      const inner=k%2===1,pv=new THREE.Group();
+      pv.rotation.y=k*Math.PI/3+(inner?.0:0);
+      const m=new THREE.Mesh(petalGeo(inner?1.35:1.5,inner?.42:.4,k*1.7+bx),petalMat);
+      m.position.z=-.04*(inner?0:1);pv.add(m);f.add(pv);pivots.push({pv,inner});
+    }
+    const sm=new THREE.MeshStandardMaterial({color:0x1b0f1a,roughness:.5});
+    for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.55,6),sm);
+      const a=k*Math.PI/3;s.position.set(Math.cos(a)*.11,.28,Math.sin(a)*.11);f.add(s);
+      const an=new THREE.Mesh(new THREE.SphereGeometry(.03,8,8),sm);an.position.set(Math.cos(a)*.11,.56,Math.sin(a)*.11);f.add(an);}
+    const pis=new THREE.Mesh(new THREE.CylinderGeometry(.03,.045,.5,8),new THREE.MeshStandardMaterial({color:0x9bc46b}));pis.position.y=.25;f.add(pis);
+    grp.add(f);scene.add(grp);
+    bloomPetals.push({delay,pivots,f,phase:Math.random()*6,grp});
+  }
+  tulip(-.05,0,0,3.4,.4,1.1);
+  tulip(-.2,-.75,.25,2.9,1.2,1);
+  tulip(.2,.8,.2,3.0,1.8,1);
+  tulip(-.3,-1.45,-.1,2.4,2.5,.9);
+  tulip(.3,1.5,-.15,2.55,3.0,.9);
+  tulip(0,.15,-.7,3.0,3.5,.95);
+
+  /* pétalos que caen */
+  const fall=[],fg=petalGeo(.22,.12,3);
+  for(let i=0;i<36;i++){const m=new THREE.Mesh(fg,petalMat);m.scale.setScalar(.6+Math.random()*.7);
+    m.userData={x:(Math.random()-.5)*8,z:(Math.random()-.5)*5,y:Math.random()*8,s:.25+Math.random()*.35,r:Math.random()*2+.5};scene.add(m);fall.push(m);}
+
+  function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  addEventListener('resize',size);size();
+
+  const clock=new THREE.Clock();let raf,done=false;
+  function finish(){
+    if(done)return;done=true;intro.classList.add('out');
+    setTimeout(()=>{try{cancelAnimationFrame(raf);renderer.dispose();}catch(e){}intro.remove();},1300);
+  }
+  window.__finish=finish;
+  setTimeout(()=>document.getElementById('title').style.opacity=1,900);
+  setTimeout(()=>document.getElementById('go').classList.add('on'),7000);
+  function loop(){
+    raf=requestAnimationFrame(loop);
+    try{frame();}catch(e){}
+  }
+  function frame(){
+    const t=clock.getElapsedTime(),asp=cam.aspect,dist=(asp<.8?13.5:9.5)-ease(t/6)*1.5;
+    const ang=Math.sin(t*.22)*.7+.2;
+    cam.position.set(Math.sin(ang)*dist,3+ease(t/6)*.2,Math.cos(ang)*dist);cam.lookAt(0,asp<.8?2.1:1.9,0);
+    bloomPetals.forEach(b=>{
+      const o=ease((t-b.delay)/3.6);
+      b.f.scale.setScalar(.55+.45*ease((t-b.delay+1)/2));
+      b.pivots.forEach(({pv,inner},i)=>{
+        pv.rotation.x=lerp(inner?-.34:-.28,inner?.28:.42,o)+Math.sin(t*.8+b.phase+i)*.012;});
+      b.grp.rotation.z=Math.sin(t*.7+b.phase)*.025;b.grp.rotation.x=Math.cos(t*.6+b.phase)*.02;
+    });
+    fall.forEach(m=>{const d=m.userData;d.y-=d.s*.016;if(d.y<-.3)d.y=8;
+      m.position.set(d.x+Math.sin(t*d.r+d.y)*.5,d.y,d.z);m.rotation.set(t*d.r,t*d.r*.7,d.y);});
+    renderer.render(scene,cam);
+  }
+  loop();
+})();
+
+/* ============ ENVÍO A GOOGLE SHEETS ============ */
+const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbz0ikb0-3VYvuey5O0BGMmkvt9MbrEV37Vzd8Jx7llKBQuaiDm-PKIZ6EIsY1vr9hUxjQ/exec";
+let ultimoEnvio = "";
+
+async function enviarRespuesta(fechaElegida, planElegido, intentosNo) {
+  const clave = `${fechaElegida}|${planElegido}`;
+  if (clave === ultimoEnvio) return;
+
+  try {
+    await fetch(URL_APPS_SCRIPT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+      },
+      body: JSON.stringify({
+        fecha: fechaElegida,
+        plan: planElegido,
+        intentos_no: intentosNo,
+      }),
+    });
+    ultimoEnvio = clave;
+    console.log("Respuesta enviada:", { fechaElegida, planElegido, intentosNo });
+  } catch (error) {
+    console.error("Error al enviar:", error);
+  }
+}
+
+/* ============ ENCUESTA ============ */
+const app=document.getElementById('app');
+const S={step:0,date:null,plan:null,vy:2026,vm:new Date().getMonth(),tries:0};
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const PLANS=[['🍴','CENA ROMÁNTICA','Mesa para dos','#ece4fb'],['🎬','NOCHE DE CINE','Tú eliges la película','#d3e8fb'],['☕','CAFÉ Y PASEO','Sin mirar el reloj','#fbf1c9'],['🧺','PÍCNIC','Un ratito al sol','#d5f0e2'],['⛳','MINIGOLF','Una pequeña competencia','#e6e4f5'],['✨','SORPRÉNDEME','Confío en ti','#f1e8f0']];
+const cat=(sad,env=true)=>`<svg class="cat" viewBox="0 0 220 220" role="img" aria-label="Gatita con una carta"><circle cx="110" cy="112" r="92" fill="#f2a7cf" stroke="#2a1a22" stroke-width="3" stroke-dasharray="2 6"/><path d="M62 70l-6-38 36 22zM158 70l6-38-36 22z" fill="#fff" stroke="#2a1a22" stroke-width="3" stroke-linejoin="round"/><ellipse cx="110" cy="100" rx="52" ry="44" fill="#fff" stroke="#2a1a22" stroke-width="3"/>${sad?'<path d="M82 98q8-8 16 0M122 98q8-8 16 0" fill="none" stroke="#2a1a22" stroke-width="3" stroke-linecap="round"/><path d="M92 125q18-12 36 0" fill="none" stroke="#2a1a22" stroke-width="3" stroke-linecap="round"/><path d="M84 108q-1 10 3 12" stroke="#6bb6f0" stroke-width="3" fill="none"/>':'<circle cx="88" cy="98" r="5" fill="#2a1a22"/><circle cx="132" cy="98" r="5" fill="#2a1a22"/><path d="M98 112q12 12 24 0" fill="none" stroke="#2a1a22" stroke-width="3" stroke-linecap="round"/>'}<ellipse cx="74" cy="112" rx="9" ry="6" fill="#f7a1b3" opacity=".8"/><ellipse cx="146" cy="112" rx="9" ry="6" fill="#f7a1b3" opacity=".8"/><rect x="72" y="136" width="76" height="52" rx="6" fill="#f7c948" stroke="#2a1a22" stroke-width="3"/><path d="M72 140l38 28 38-28" fill="none" stroke="#2a1a22" stroke-width="3"/><path d="M110 150c-8-10-18 2-6 10l6 5 6-5c12-8 2-20-6-10z" fill="#b3123f" stroke="#2a1a22" stroke-width="2"/></svg>`;
+const dots=()=>`<div class="dots">${['La pregunta','Día','Plan','Nuestra cita'].map((n,i)=>`<span class="${i<S.step?'done':i===S.step?'on':''}"><i>${i<S.step?'✓':i+1}</i>${i===S.step?n:''}</span>`).join('')}</div>`;
+const head=`<header><div class="logo"><b>♥</b> una cita.</div><div class="tag">EDICIÓN PARA DOS</div></header>`;
+const fmt=d=>`${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+
+function render(){
+  let h=head;
+  if(S.step===0){
+    h+=`<div class="stage fade"><div class="bubble">${S.tries?'¿Seguro que no?…':'Tengo algo que preguntarte…'}</div>${cat(S.tries>0)}
+    <div class="step"><b>01</b> / LA PREGUNTA</div><h2>¿Quieres salir conmigo?</h2><p class="sub">Una pequeña invitación.<br>Un plan muy bonito, si es contigo.</p>
+    <div class="row"><button class="btn yes" id="yes">¡Sí, quiero! ♥</button><button class="btn no" id="no">No</button></div>
+    <div class="hint">${S.tries>3?'Mejor di que sí!':'Pista: la respuesta bonita es «sí».'}</div>${dots()}</div>`;
+  }else if(S.step===1){
+    const first=new Date(S.vy,S.vm,1),off=(first.getDay()+6)%7,n=new Date(S.vy,S.vm+1,0).getDate(),today=new Date();today.setHours(0,0,0,0);
+    let cells=['L','M','X','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(off);
+    for(let d=1;d<=n;d++){const dt=new Date(S.vy,S.vm,d),sel=S.date&&+S.date===+dt;cells+=`<button data-d="${d}" class="${sel?'sel':''}" ${dt<today?'disabled':''}>${d}</button>`;}
+    h+=`<div class="stage fade"><div class="bubble">${S.date?'¡Sabía que dirías que sí!':'¡Eso es!'}</div>${cat(false).replace('class="cat"','class="cat" style="width:min(38vw,150px)"')}
+    <div class="step"><b>02</b> / EL DÍA</div><h2>Elige un día. <em>Yo llevo la ilusión.</em></h2><p class="sub">Elige el día para nuestra pequeña cita.</p>
+    <div class="cal"><div class="top"><button id="pm" aria-label="Mes anterior">‹</button><span>${MESES[S.vm][0].toUpperCase()+MESES[S.vm].slice(1)} de ${S.vy}</span><button id="nm" aria-label="Mes siguiente">›</button></div><div class="grid">${cells}</div><button class="link" id="today">Elegir hoy</button></div>
+    <div style="margin-top:14px"><button class="btn yes" id="next" style="width:100%" ${S.date?'':'disabled'}>Continuar →</button></div><button class="back" id="back">← Volver</button></div>`;
+  }else if(S.step===2){
+    h+=`<div class="stage fade">${cat(false).replace('class="cat"','class="cat" style="width:min(34vw,130px)"')}
+    <div class="step"><b>03</b> / EL PLAN</div><h2>¿Qué te gustaría hacer?</h2><p class="sub">Tú eliges. Yo me apunto.</p>
+    <div class="plans">${PLANS.map((p,i)=>`<button class="plan ${S.plan===i?'sel':''}" data-p="${i}" style="background:${p[3]}"><span class="ic">${p[0]}</span><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`).join('')}</div>
+    <div style="margin-top:14px"><button class="btn yes" id="next" style="width:100%" ${S.plan===null?'disabled':''}>¡Hecho! →</button></div><button class="back" id="back">← Cambiar fecha</button>${dots()}</div>`;
+  }else{
+    const p=PLANS[S.plan];
+    h+=`<div class="stage fade"><div class="bubble">Nos vemos muy pronto.</div>${cat(false)}<div style="margin-top:8px"><span class="pill">✓ ¡ES UN SÍ!</span></div>
+    <h2>¡Tenemos una cita! 🌷</h2>
+    <div class="ticket"><div class="t"><span>TÚ + YO</span><span>♥</span><span>ADMITEN DOS</span></div><small>FECHA</small><div class="v">📅 ${fmt(S.date)}</div><small>PLAN</small><div class="v">${p[0]} ${p[1]}</div><div style="font:12px system-ui,sans-serif;opacity:.7">Un día para guardar en el corazón.</div></div>
+    <p class="sub">¡No puedo esperar a verte!</p><button class="back" id="back">← Cambiar el plan</button>${dots()}</div>`;
+  }
+  app.innerHTML=h;bind();
+}
+function bind(){
+  const $=id=>document.getElementById(id);
+  if(S.step===0){
+    $('yes').onclick=()=>{S.step=1;render();};
+    const no=$('no');let ox=0,oy=0;
+    const run=e=>{e.preventDefault();S.tries++;
+      const rect=no.getBoundingClientRect(),w=innerWidth,h=innerHeight;
+      let nx=(Math.random()-.5)*Math.min(220,w-80),ny=(Math.random()-.5)*120;
+      nx=Math.max(-rect.left+ox+8,Math.min(w-rect.right+ox-8,nx));ox=nx;oy=ny;
+      no.style.transform=`translate(${nx}px,${ny}px) rotate(${(Math.random()-.5)*14}deg)`;
+      document.querySelector('.hint').textContent=S.tries>3?'¡Mejor di que sí!':'Uy, se escapó…';
+      document.querySelector('.bubble').textContent=S.tries>1?'¿Seguro que no?…':'Tengo algo que preguntarte…';};
+    no.addEventListener('mouseenter',run);no.addEventListener('touchstart',run,{passive:false});no.addEventListener('click',run);
+  }else if(S.step===1){
+    document.querySelectorAll('.grid button[data-d]').forEach(b=>b.onclick=()=>{S.date=new Date(S.vy,S.vm,+b.dataset.d);render();});
+    $('pm').onclick=()=>{S.vm--;if(S.vm<0){S.vm=11;S.vy--;}render();};
+    $('nm').onclick=()=>{S.vm++;if(S.vm>11){S.vm=0;S.vy++;}render();};
+    $('today').onclick=()=>{const t=new Date();t.setHours(0,0,0,0);S.date=t;S.vy=t.getFullYear();S.vm=t.getMonth();render();};
+    $('next').onclick=()=>{S.step=2;render();};$('back').onclick=()=>{S.step=0;render();};
+  }else if(S.step===2){
+    document.querySelectorAll('.plan').forEach(b=>b.onclick=()=>{S.plan=+b.dataset.p;render();});
+    $('next').onclick=()=>{
+      const planTexto = `${PLANS[S.plan][0]} ${PLANS[S.plan][1]}`;
+      enviarRespuesta(fmt(S.date), planTexto, S.tries);
+      S.step=3;
+      render();
+    };
+    $('back').onclick=()=>{S.step=1;render();};
+  }else{$('back').onclick=()=>{S.step=2;render();};}
+}
+render();
+</script>
+</body>
+</html>
